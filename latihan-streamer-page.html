@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currents Streaming Schedule Tenz | Streamer FPS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0px;
+            padding: 0px;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Inter", "Segoe UI", Arial, sans-serif;
+            color: #e2e8f0;
+            line-height: 1.6;
+            /* 1. Background gelap: slate tua -> navy */
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #0a1128 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        /* Heading konsisten dengan :is() */
+        :is(h1, h2, h3, h4) {
+            color: #f8fafc;
+            line-height: 1.3;
+        }
+
+        /* ---------- 1. Promo Banner ---------- */
+        .top-banner {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            color: #1c1917;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 10px 16px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.6);
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45);
+        }
+
+        /* ---------- 2. Sticky Navbar ---------- */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(30, 41, 59, 0.96);
+            border-bottom: 1px solid #334155;
+            padding: 0 28px;
+            height: 60px;
+        }
+
+        .nav-logo {
+            float: left;
+            line-height: 60px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #3b82f6;
+            text-decoration: none;
+        }
+
+        .navbar ul {
+            float: right;
+            list-style: none;
+        }
+
+        .navbar li {
+            display: inline-block;
+            margin-left: 22px;
+        }
+
+        .navbar li a {
+            position: relative;
+            display: inline-block;
+            line-height: 60px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #f8fafc;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        /* Garis bawah animasi dengan ::after */
+        .navbar li a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 14px;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #3b82f6, #ec4899);
+            transition: width 0.3s ease;
+        }
+
+        .navbar li a:hover {
+            color: #60a5fa;
+        }
+
+        .navbar li a:hover::after {
+            width: 100%;
+        }
+
+        main {
+            padding: 30px 16px 100px;
+        }
+
+        #about,
+        #videos {
+            scroll-margin-top: 80px;
+        }
+
+        /* ---------- 3. About Section (Float + Text Masking) ---------- */
+        .bio {
+            max-width: 800px;
+            margin: 0 auto 40px;
+            padding: 22px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(59, 130, 246, 0.15);
+            overflow: hidden; /* clearfix untuk float */
+        }
+
+        .bio-img {
+            float: left;
+            width: 140px;
+            height: 140px;
+            object-fit: cover;
+            margin: 0 22px 10px 0;
+            border: 3px solid #3b82f6;
+            border-radius: 12px;
+        }
+
+        .bio h1 {
+            display: inline-block;
+            font-size: 26px;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #3b82f6, #ec4899);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+
+        .bio p {
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: #cbd5e1;
+        }
+
+        /* ---------- 4. Profile Status Card (Relative + Absolute) ---------- */
+        .card-container {
+            text-align: center;
+            margin: 0 auto 50px;
+        }
+
+        .profile-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 380px;
+            max-width: 100%;
+            border: 4px solid #ffffff;
+            border-radius: 18px;
+            line-height: 0;
+            /* Glow berlapis */
+            box-shadow:
+                0 0 8px rgba(96, 165, 250, 0.9),
+                0 0 24px rgba(59, 130, 246, 0.6),
+                0 0 60px rgba(59, 130, 246, 0.35);
+        }
+
+        .profile-wrapper img {
+            display: block;
+            width: 100%;
+            height: 440px;
+            object-fit: cover;
+            border-radius: 14px;
+        }
+
+        .badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 2;
+            background: #ef4444;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.4;
+            padding: 6px 12px;
+            border-radius: 6px;
+            box-shadow: 0 4px 10px rgba(239, 68, 68, 0.5);
+        }
+
+        /* ---------- 5. Weekly Schedule (:nth-child) ---------- */
+        .schedule {
+            max-width: 700px;
+            margin: 0 auto 50px;
+            padding: 24px;
+            background: #0b1226;
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+        }
+
+        .schedule h3 {
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 16px;
+        }
+
+        .schedule ul {
+            list-style: none;
+        }
+
+        .schedule li {
+            text-align: center;
+            font-size: 14px;
+            padding: 12px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .schedule li:nth-child(even) {
+            background: #131f40;
+        }
+
+        .schedule li:hover {
+            color: #f472b6;
+            transform: scale(1.05);
+        }
+
+        .schedule b {
+            color: #3b82f6;
+        }
+
+        .schedule p {
+            text-align: center;
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 14px;
+        }
+
+        /* ---------- 6. Video Highlights (inline-block + :has/:not) ---------- */
+        .gallery {
+            max-width: 780px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .gallery h3 {
+            text-align: left;
+            font-size: 18px;
+            padding-left: 10px;
+            margin-bottom: 18px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .video-item {
+            display: inline-block;
+            vertical-align: top;
+            width: 220px;
+            margin: 8px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            overflow: hidden;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .video-item img {
+            display: block;
+            width: 100%;
+            height: 124px;
+            object-fit: cover;
+        }
+
+        .video-info {
+            padding: 10px 12px 12px;
+        }
+
+        .video-info h4 {
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .video-info p {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .video-item:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 10px 24px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Saat galeri disorot, video lain meredup dan abu-abu */
+        .gallery:has(.video-item:hover) .video-item:not(:hover) {
+            filter: grayscale(100%);
+            opacity: 0.4;
+        }
+
+        /* ---------- 7. Chat Button (fixed) ---------- */
+        .chat-btn {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            z-index: 9999;
+            width: 56px;
+            height: 56px;
+            line-height: 56px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 24px;
+            border-radius: 50%;
+            background: #3b82f6;
+            box-shadow: 0 6px 18px rgba(59, 130, 246, 0.55);
+            transition: all 0.3s ease;
+        }
+
+        .chat-btn:hover {
+            background: #ec4899;
+            transform: scale(1.15) translateY(-5px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Promo Banner -->
+    <div class="top-banner">
+        NEW KEYBOARD TENZ DROP ! USE CODE "TENZNEWKEYBOARD" FOR 20% KEYBOARD NEW
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <a href="#home" class="nav-logo">TENZ</a>
+        <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#videos">Videos</a></li>
+            <li><a href="#about">About</a></li>
+        </ul>
+    </nav>
+
+    <main id="home">
+        <section class="bio" id="about">
+            <img src="https://yt3.googleusercontent.com/oluZPpa10i-HCdtWfw3w1SSUd_qNMXjugGmvgUfFSGQHt9Ch3fttVQODZL1TT62qtYmQGOgD9Q=s160-c-k-c0x00ffffff-no-rj" alt="Foto profil TenZ" class="bio-img">
+
+            <div class="bio-content">
+                <h1>TenZ: The Aim God of Valorant</h1>
+                <p>Halo, saya Tyson Van Ngo, tetapi banyak orang mengenal saya dengan nama TenZ. Saya pemain esports asal Kanada yang berkarier di game Valorant.</p>
+                <p>Saya memulai karier profesional di Counter-Strike: Global Offensive bersama Cloud9 pada 2019. Pada 2020, saya beralih ke Valorant, lalu bergabung dengan Sentinels pada 2021.</p>
+                <p>Bersama Sentinels, saya menjuarai VCT Masters Reykjavík 2021 dan mendapat gelar MVP Grand Final. Saya juga membantu tim menjuarai VCT Masters Madrid 2024.</p>
+                <p>Keahlian saya adalah game FPS taktis, terutama Valorant. Saya pernah bermain sebagai Duelist, Initiator, dan Controller.</p>
+                <p>Saat ini, saya berkompetisi sebagai pemain Valorant di roster utama T1. Saya bergabung dengan T1 sebagai kreator konten dan influencer pada Mei 2026, lalu kembali ke kompetisi pada November 2026.</p>
+            </div>
+        </section>
+
+        <section class="card-container">
+            <figure class="profile-wrapper">
+                <span class="badge">● LIVE NOW</span>
+                <img src="https://i.ytimg.com/an_webp/9mMshlTsa98/mqdefault_6s.webp?du=3000&sqp=CJ7NtdgG&rs=AOn4CLDZTgj1mwqswbPO8o_hFwADnEJTEw" alt="Main Profile Display">
+            </figure>
+        </section>
+
+        <!-- Weekly Schedule -->
+        <section class="schedule">
+            <h3>🎮 Perkiraan Jadwal Streaming TenZ (WIB)</h3>
+            <ul>
+                <li>Senin: <b>19.00 - 22.00</b> (Valorant Ranked)</li>
+                <li>Rabu: <b>19.00 - 21.00</b> (Aim Training dan latihan mekanik)</li>
+                <li>Jumat: <b>20.00 - 23.00</b> (Competitive Gameplay)</li>
+                <li>Sabtu: <b>15.00 - 18.00</b> (Custom Game bersama komunitas)</li>
+            </ul>
+            <p>Jadwal ini merupakan perkiraan untuk keperluan tugas.</p>
+        </section>
+
+        <!-- Highlights Gallery -->
+        <section class="gallery" id="videos">
+            <h3>Latest Highlights</h3>
+            <figure class="video-item">
+                <img src="https://i.ytimg.com/vi/_qRxvsxHgEg/hq720.jpg?sqp=-oaymwErCNAFEJQDSFryq4qpAx0IARUAAIhCGAHYAQHiAQoIGBACGAY4AUABuALzGA==&rs=AOn4CLCgR8IGEwiuvzr4s9Zjs0LeIPXk7A" alt="Clip 1">
+                <figcaption class="video-info">
+                    <h4>50 Times TENZ Proved He's The BEST In The Game</h4>
+                    <p>2.842.246 View • 1 tahun yang lalu</p>
+                </figcaption>
+            </figure>
+            <figure class="video-item">
+                <img src="https://i.ytimg.com/vi/sdKQC6oPPfQ/hqdefault.jpg?sqp=-oaymwErCOADEI4CSFryq4qpAx0IARUAAIhCGAHYAQHiAQoIGBACGAY4AUABuALzGA==&rs=AOn4CLDSJMrn3s0iyXDa2pAEdQz_bjfTgg" alt="Clip 2">
+                <figcaption class="video-info">
+                    <h4>40 Times TenZ Proved he's the BEST in the game</h4>
+                    <p>2.429.022 views • 2 tahun yang lalu</p>
+                </figcaption>
+            </figure>
+            <figure class="video-item">
+                <img src="https://i.ytimg.com/an_webp/G6RayaBJpAI/mqdefault_6s.webp?du=3000&sqp=CMLgtdgG&rs=AOn4CLDHHUCkzRq9iQCFtzJ4U3yVObRBJA" alt="Clip 3">
+                <figcaption class="video-info">
+                    <h4>TenZ : Valorant INHUMAN Highlights</h4>
+                    <p>1.846.207 views • 4 tahun yang lalu</p>
+                </figcaption>
+            </figure>
+            <figure class="video-item">
+                <img src="https://i.ytimg.com/vi/B0dij26pNtU/hq720.jpg?sqp=-oaymwErCNAFEJQDSFryq4qpAx0IARUAAIhCGAHYAQHiAQoIGBACGAY4AUABuALzGA==&rs=AOn4CLACIY7JDgQw_mBL4zk1w8kX7wdNxg" alt="Clip 4">
+                <figcaption class="video-info">
+                    <h4>PRIME TenZ IS ACTUALLY BACK !!! | Best of TenZ #14</h4>
+                    <p>1.482.956 views • sekitar 4 minggu lalu</p>
+                </figcaption>
+            </figure>
+        </section>
+    </main>
+
+    <!-- Chat Button -->
+    <a href="#" class="chat-btn" title="Join Discord Support">💬</a>
+</body>
+</html>
